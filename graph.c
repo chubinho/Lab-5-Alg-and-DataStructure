@@ -109,3 +109,72 @@ void graph_print(const Graph *graph)
         printf("Edge %d: %d - %d (weight: %d)\n", i, graph->edges[i].u, graph->edges[i].v, graph->edges[i].weight);
     }
 }
+
+DSU *dsu_create(int size)
+{
+    DSU *dsu = malloc(sizeof(DSU));
+    if (!dsu)
+        return NULL;
+
+    dsu->parent = malloc(size * sizeof(int));
+    dsu->rank = malloc(size * sizeof(int));
+    dsu->size = size;
+
+    if (!dsu->parent || !dsu->rank)
+    {
+        free(dsu->parent);
+        free(dsu->rank);
+        free(dsu);
+        return NULL;
+    }
+
+    for (int i = 0; i < size; i++)
+    {
+        dsu->parent[i] = i;
+        dsu->rank[i] = 0;
+    }
+
+    return dsu;
+}
+
+void dsu_free(DSU *dsu)
+{
+    if (dsu)
+    {
+        free(dsu->parent);
+        free(dsu->rank);
+        free(dsu);
+    }
+}
+
+int dsu_find(DSU *dsu, int x)
+{
+    if (dsu->parent[x] != x)
+    {
+        dsu->parent[x] = dsu_find(dsu, dsu->parent[x]);
+    }
+    return dsu->parent[x];
+}
+
+void dsu_union(DSU *dsu, int x, int y)
+{
+    int root_x = dsu_find(dsu, x);
+    int root_y = dsu_find(dsu, y);
+
+    if (root_x == root_y)
+        return;
+
+    if (dsu->rank[root_x] < dsu->rank[root_y])
+    {
+        dsu->parent[root_x] = root_y;
+    }
+    else if (dsu->rank[root_x] > dsu->rank[root_y])
+    {
+        dsu->parent[root_y] = root_x;
+    }
+    else
+    {
+        dsu->parent[root_y] = root_x;
+        dsu->rank[root_x]++;
+    }
+}
