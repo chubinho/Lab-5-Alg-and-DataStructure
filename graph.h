@@ -18,6 +18,7 @@ typedef struct
     int num_edges;
     Edge *edges;
 } Graph;
+
 Graph *graph_create(int num_vertices);
 void graph_free(Graph *graph);
 int graph_add_edge(Graph *graph, int u, int v, int weight);
@@ -36,5 +37,8 @@ DSU *dsu_create(int size);
 void dsu_free(DSU *dsu);
 int dsu_find(DSU *dsu, int x);
 void dsu_union(DSU *dsu, int x, int y);
+
+Edge *kruskal_mst(Graph *graph, int *mst_size);
+int save_mst_result(const Edge *mst, int mst_size, int total_weight, const char *filename);
 
 #endif

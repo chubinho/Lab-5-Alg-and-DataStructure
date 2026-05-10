@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "graph.h"
 
 Graph *graph_create(int num_vertices)
@@ -177,4 +176,80 @@ void dsu_union(DSU *dsu, int x, int y)
         dsu->parent[root_y] = root_x;
         dsu->rank[root_x]++;
     }
+}
+
+int edge_compare(const void *a, const void *b)
+{
+    Edge *edge_a = (Edge *)a;
+    Edge *edge_b = (Edge *)b;
+    return edge_a->weight - edge_b->weight;
+}
+
+Edge *kruskal_mst(Graph *graph, int *mst_size)
+{
+    if (!graph || !mst_size)
+        return NULL;
+
+    Edge *edges_copy = malloc(graph->num_edges * sizeof(Edge));
+    if (!edges_copy)
+        return NULL;
+
+    memcpy(edges_copy, graph->edges, graph->num_edges * sizeof(Edge));
+    qsort(edges_copy, graph->num_edges, sizeof(Edge), edge_compare);
+
+    Edge *mst = malloc((graph->num_vertices - 1) * sizeof(Edge));
+    if (!mst)
+    {
+        free(edges_copy);
+        return NULL;
+    }
+
+    DSU *dsu = dsu_create(graph->num_vertices);
+    if (!dsu)
+    {
+        free(edges_copy);
+        free(mst);
+        return NULL;
+    }
+
+    *mst_size = 0;
+
+    for (int i = 0; i < graph->num_edges && *mst_size < graph->num_vertices - 1; i++)
+    {
+        int u = edges_copy[i].u;
+        int v = edges_copy[i].v;
+
+        if (dsu_find(dsu, u) != dsu_find(dsu, v))
+        {
+            mst[*mst_size] = edges_copy[i];
+            (*mst_size)++;
+            dsu_union(dsu, u, v);
+        }
+    }
+
+    dsu_free(dsu);
+    free(edges_copy);
+
+    return mst;
+}
+
+int save_mst_result(const Edge *mst, int mst_size, int total_weight, const char *filename)
+{
+    if (!mst || !filename)
+        return -1;
+
+    FILE *file = fopen(filename, "w");
+    if (!file)
+        return -1;
+
+    fprintf(file, "MST Edges: %d\n", mst_size);
+    fprintf(file, "Total Weight: %d\n\n", total_weight);
+
+    for (int i = 0; i < mst_size; i++)
+    {
+        fprintf(file, "%d - %d (weight: %d)\n", mst[i].u, mst[i].v, mst[i].weight);
+    }
+
+    fclose(file);
+    return 0;
 }
