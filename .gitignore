@@ -1,3 +1,7 @@
 .vscode/
-.exe
-.o
+*.exe
+*.o
+*.obj
+*.out
+*.a
+*.lib
