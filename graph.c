@@ -5,6 +5,8 @@
 
 Graph *graph_create(int num_vertices)
 {
+    if (num_vertices < 0)
+        return NULL;
     Graph *graph = malloc(sizeof(Graph));
     if (!graph)
         return NULL;
@@ -27,7 +29,7 @@ void graph_free(Graph *graph)
 
 int graph_add_edge(Graph *graph, int u, int v, int weight)
 {
-    if (!graph || u < 0 || v < 0 || u >= graph->num_vertices || v >= graph->num_vertices)
+    if (!graph || u < 0 || v < 0 || u >= graph->num_vertices || v >= graph->num_vertices || u == v)
     {
         return -1;
     }
@@ -52,7 +54,7 @@ Graph *graph_load_from_file(const char *filename)
         return NULL;
 
     int num_vertices, num_edges;
-    if (fscanf(file, "%d %d", &num_vertices, &num_edges) != 2)
+    if (fscanf(file, "%d %d", &num_vertices, &num_edges) != 2 || num_vertices < 0 || num_edges < 0)
     {
         fclose(file);
         return NULL;
@@ -114,6 +116,8 @@ void graph_print(const Graph *graph)
 
 DSU *dsu_create(int size)
 {
+    if (size <= 0)
+        return NULL;
     DSU *dsu = malloc(sizeof(DSU));
     if (!dsu)
         return NULL;
@@ -151,6 +155,7 @@ void dsu_free(DSU *dsu)
 
 int dsu_find(DSU *dsu, int x)
 {
+    if(!dsu || x < 0 || x >= dsu->size) return -1;
     if (dsu->parent[x] != x)
     {
         dsu->parent[x] = dsu_find(dsu, dsu->parent[x]);
@@ -160,6 +165,8 @@ int dsu_find(DSU *dsu, int x)
 
 void dsu_union(DSU *dsu, int x, int y)
 {
+    if (!dsu || x < 0 || x >= dsu->size || y < 0 || y >= dsu->size)
+        return;
     int root_x = dsu_find(dsu, x);
     int root_y = dsu_find(dsu, y);
 
@@ -192,6 +199,12 @@ Edge *kruskal_mst(Graph *graph, int *mst_size)
 {
     if (!graph || !mst_size)
         return NULL;
+
+    if (graph->num_vertices <= 1) 
+    {
+        *mst_size = 0;
+        return NULL;
+    }
 
     Edge *edges_copy = malloc(graph->num_edges * sizeof(Edge));
     if (!edges_copy)
