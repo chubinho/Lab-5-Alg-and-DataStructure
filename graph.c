@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "graph.h"
 
 Graph *graph_create(int num_vertices)
